@@ -29,29 +29,39 @@ class TeacherSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=100)
     phone = serializers.IntegerField()
     gender = serializers.CharField(max_length = 255)
-    univer = UniverSerializer(read_only = True,many=True)
+    univer = UniverSerializer(read_only = True)
     profession = serializers.CharField(max_length = 255)
-    def validate_phone(self):
-        phone = self.validated_data.get('phone')
-        if len(phone) <7 or len(phone) > 18:
-            raise ValidationError('Your phone is invalid')
-        return phone
+
+    def validate_phone(self, value):
+
+        phone = str(value)  
+        if len(phone) < 7 or len(phone) > 18:
+            raise ValidationError("Your phone is invalid")
+
+        return value
+
+        
     def create(self, validated_data):
         return Teacher.objects.create(**validated_data)
         
     def update(self, instance, validated_data):
+
         for attrs , value in validated_data.items():
             setattr(instance,attrs,value)
+
         instance.save()
         return instance
+    
+
     def delete(self,validated_data):
+
         id = validated_data.get('id')
         return Univer.objects.filter(id = id).delete()
     
     
 class StudentSerialzer(serializers.ModelSerializer):
-    univer = UniverSerializer(read_only=True,many=True)
+    univer = UniverSerializer(read_only=True)
     class Meta:
-        model = Student.objects.all()
+        model = Student
         fields = '__all__'
     
